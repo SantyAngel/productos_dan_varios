@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Capital - Santillana Distribuye</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        nav {
+            margin-bottom: 20px;
+        }
+
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: #d1d1d1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .ganancia {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pedido {
+            color: red;
+            font-weight: bold;
+        }
+
+        h1 {
+            background: linear-gradient(90deg, #4f8cff 0%, #38d39f 100%);
+            color: #fff;
+            padding: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(79,140,255,0.15);
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f7f7f7;
+        }
+
+        tbody tr:hover {
+            background-color: #eef6ff;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <h1>Resumen de Capital de DAN y Varios</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th class="pedido">Pedido</th>
+                <th>Total Inventario</th>
+                <th>Total Ventas</th>
+                <th>Efectivo</th>
+                <th class="ganancia">Ganancia</th>
+                <th>Capital</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fecha, datos in resumen.items() %}
+            <tr>
+                <td>{{ fecha }}</td>
+                <td class="pedido">${{ datos.pedido | moneda }}</td>
+                <td>${{ datos.inventario | moneda }}</td>
+                <td>${{ datos.ventas | moneda }}</td>
+                <td>${{ datos.efectivo | moneda }}</td>
+                <td class="ganancia">${{ datos.ganancia | moneda }}</td>
+                <td>${{ datos.capital | moneda }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

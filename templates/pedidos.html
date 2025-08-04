@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedidos - Santillana Distribuye</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+
+        nav {
+            margin-bottom: 20px;
+        }
+
+        nav a {
+            margin-right: 10px;
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: #d1d1d1;
+        }
+
+        .botones {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .botones form {
+            display: inline-block;
+        }
+
+        .botones button,
+        .formulario button {
+            background-color: #e0e0e0;
+            color: #333;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .botones button:hover,
+        .formulario button:hover {
+            background-color: #d1d1d1;
+        }
+
+        .fecha-titulo {
+            text-align: center;
+            font-size: 1.3em;
+            margin: 10px 0;
+            background-color: #f7f7f7;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .formulario {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        select, input, button {
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .bloque-fecha {
+            margin-top: 30px;
+            border-top: 2px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .success-popup {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            text-align: center;
+            margin: 15px auto;
+            font-weight: bold;
+            width: 50%;
+        }
+
+        .btn-editar {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            text-decoration: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-eliminar {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-eliminar:hover {
+            background-color: #c82333;
+        }
+    </style>
+    <script>
+        const precios = JSON.parse('{{ productos | tojson | safe }}');
+
+        function setPrecioUnitario() {
+            const select = document.getElementById("nombre");
+            const precioInput = document.getElementById("precio_unitario");
+
+            const seleccionado = select.value;
+            const producto = precios.find(p => p.nombre === seleccionado);
+            if (producto) {
+                precioInput.value = producto.costo_unitario;
+            } else {
+                precioInput.value = "";
+            }
+        }
+    </script>
+</head>
+<body>
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <div class="botones">
+        <form method="get" action="/pedidos">
+            <input type="hidden" name="fecha" value="hoy">
+            <button type="submit">Hoy</button>
+        </form>
+        <form method="get" action="/pedidos">
+            <input type="hidden" name="modo" value="todos">
+            <button type="submit">Todos</button>
+        </form>
+        <form method="get" action="/pedidos">
+            <label for="fecha">Filtrar por fecha:</label>
+            <input type="date" name="fecha" id="fecha" value="{{ fecha }}">
+            <button type="submit">Filtrar</button>
+        </form>
+    </div>
+
+    {% if mensaje %}
+    <div class="success-popup">{{ mensaje }}</div>
+    {% endif %}
+
+    {% if modo == "todos" %}
+        {% for dia in todos %}
+            <div class="bloque-fecha">
+                <div class="fecha-titulo">Pedidos del {{ dia.fecha }}</div>
+                {% if dia.pedidos %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Valor Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in dia.pedidos %}
+                        <tr>
+                            <td>{{ p.nombre }}</td>
+                            <td>{{ p.cantidad }}</td>
+                            <td>${{ p.precio_unitario | moneda }}</td>
+                            <td>${{ p.valor_total | moneda }}</td>
+                            <td>
+                                <a href="/pedidos/editar?fecha={{ dia.fecha }}&nombre={{ p.nombre }}" class="btn-editar">Editar</a>
+                                <form method="post" action="/pedidos/eliminar" style="display:inline;">
+                                    <input type="hidden" name="fecha" value="{{ dia.fecha }}">
+                                    <input type="hidden" name="nombre" value="{{ p.nombre }}">
+                                    <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este pedido?')">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="total">Total: ${{ dia.total | moneda }}</div>
+                {% else %}
+                    <p>No hay pedidos para esta fecha.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="fecha-titulo">Fecha seleccionada: {{ fecha }}</div>
+
+        <!-- Formulario de ingreso de pedido -->
+        <form class="formulario" method="post" action="/pedidos/agregar">
+            <label>Registrar nuevo pedido:</label>
+            <input type="date" name="fecha" value="{{ fecha }}">
+
+            <select name="nombre" id="nombre" onchange="setPrecioUnitario()" required>
+                <option value="" selected disabled>Seleccione producto</option>
+                {% for p in productos %}
+                    <option value="{{ p.nombre }}">{{ p.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="number" name="cantidad" placeholder="Cantidad" min="1" required>
+            <input type="number" step="any" name="precio_unitario" id="precio_unitario" placeholder="Precio unitario" required>
+            <button type="submit">Añadir</button>
+        </form>
+
+        {% if pedidos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Valor Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pedidos %}
+                <tr>
+                    <td>{{ p.nombre }}</td>
+                    <td>{{ p.cantidad }}</td>
+                    <td>${{ p.precio_unitario | moneda }}</td>
+                    <td>${{ p.valor_total | moneda }}</td>
+                    <td>
+                        <a href="/pedidos/editar?fecha={{ fecha }}&nombre={{ p.nombre }}" class="btn-editar">Editar</a>
+                        <form method="post" action="/pedidos/eliminar" style="display:inline;">
+                            <input type="hidden" name="fecha" value="{{ fecha }}">
+                            <input type="hidden" name="nombre" value="{{ p.nombre }}">
+                            <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este pedido?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total">Total del día: ${{ total | moneda }}</div>
+        {% else %}
+            <p>No hay pedidos registrados para esta fecha.</p>
+        {% endif %}
+    {% endif %}
+
+    <script>
+        setTimeout(() => {
+            const successBox = document.querySelector('.success-popup');
+            if (successBox) successBox.style.display = 'none';
+        }, 4000);
+    </script>
+
+    {% if error %}
+    <script>
+        alert("{{ error }}");
+    </script>
+    {% endif %}
+
+</body>
+</html>

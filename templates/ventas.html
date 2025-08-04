@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ventas - Santillana Distribuye</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        nav {
+            margin-bottom: 20px;
+        }
+
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: #d1d1d1;
+        }
+
+        .botones {
+            margin-bottom: 20px;
+        }
+
+        .botones form {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .fecha-titulo {
+            text-align: center;
+            font-size: 1.3em;
+            margin: 10px 0;
+            background-color: #f7f7f7;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .formulario {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        select, input, button {
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .bloque-fecha {
+            margin-top: 30px;
+            border-top: 2px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .error-popup {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            text-align: center;
+            margin: 15px auto;
+            font-weight: bold;
+            width: 50%;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .acciones form {
+            display: inline-block;
+        }
+
+        .btn-editar {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-eliminar {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        const precios = JSON.parse('{{ productos | tojson | safe }}');
+
+        function setPrecioUnitario() {
+            const select = document.getElementById("nombre");
+            const precioInput = document.getElementById("precio_unitario");
+            const seleccionado = select.value;
+            const producto = precios.find(p => p.nombre === seleccionado);
+            if (producto) {
+                precioInput.value = producto.costo_unitario;
+            } else {
+                precioInput.value = "";
+            }
+        }
+    </script>
+</head>
+<body>
+
+<nav>
+    <a href="/inventario">Inventario</a>
+    <a href="/ventas">Ventas</a>
+    <a href="/pedidos">Pedidos</a>
+    <a href="/anadir-producto">Añadir Producto</a>
+    <a href="/capital">Capital</a>
+</nav>
+
+<div class="botones">
+    <form method="get" action="/ventas">
+        <input type="hidden" name="fecha" value="hoy">
+        <button type="submit">Hoy</button>
+    </form>
+    <form method="get" action="/ventas">
+        <input type="hidden" name="modo" value="todos">
+        <button type="submit">Todos</button>
+    </form>
+    <form method="get" action="/ventas">
+        <label for="fecha">Filtrar por fecha:</label>
+        <input type="date" name="fecha" id="fecha" value="{{ fecha }}">
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <form method="get" action="/ventas">
+        <label for="mes">Filtrar por mes:</label>
+        <input type="month" name="mes" id="mes" value="{{ mes }}">
+        <button type="submit">Filtrar</button>
+    </form>
+</div>
+
+{% if mensaje %}
+<div class="error-popup">{{ mensaje }}</div>
+{% endif %}
+
+{% if modo == "todos" %}
+    {% for dia in todos %}
+        <div class="bloque-fecha">
+            <div class="fecha-titulo">Ventas del {{ dia.fecha }}</div>
+            {% if dia.ventas %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Costo</th>
+                        <th>Precio Venta</th>
+                        <th>Total Costo</th>
+                        <th>Total Venta</th>
+                        <th>Ganancia</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in dia.ventas %}
+                    <tr>
+                        <td>{{ v.nombre }}</td>
+                        <td>{{ v.cantidad }}</td>
+                        <td>${{ v.precio_unitario }}</td>
+                        <td>${{ v.precio_venta }}</td>
+                        <td>${{ v.valor_total }}</td>
+                        <td>${{ v.valor_total_venta }}</td>
+                        <td>${{ v.ganancia }}</td>
+
+                        <td class="acciones">
+                            <a href="/ventas/editar?fecha={{ dia.fecha }}&nombre={{ v.nombre }}" class="btn-editar">Editar</a>
+                            <form method="post" action="/ventas/eliminar" onsubmit="return confirm('¿Eliminar esta venta?');">
+                                <input type="hidden" name="fecha" value="{{ dia.fecha }}">
+                                <input type="hidden" name="nombre" value="{{ v.nombre }}">
+                                <button type="submit" class="btn-eliminar">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="total">Total: ${{ dia.total }}</div>
+            {% else %}
+                <p>No hay ventas para esta fecha.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+{% elif modo == "mes" %}
+    <h3 style="text-align:center;">Ventas del mes: {{ mes }}</h3>
+    {% for dia in todos %}
+        <div class="bloque-fecha">
+            <div class="fecha-titulo">Ventas del {{ dia.fecha }}</div>
+            {% if dia.ventas %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Valor Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in dia.ventas %}
+                    <tr>
+                        <td>{{ v.nombre }}</td>
+                        <td>{{ v.cantidad }}</td>
+                        <td>${{ v.precio_unitario }}</td>
+                        <td>${{ v.valor_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="total">Total del día: ${{ dia.total }}</div>
+            {% else %}
+                <p>No hay ventas para esta fecha.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+{% else %}
+    <div class="fecha-titulo">Fecha seleccionada: {{ fecha }}</div>
+    <form class="formulario" method="post" action="/ventas/agregar">
+        <label>Registrar nueva venta:</label>
+        <input type="date" name="fecha" value="{{ fecha }}">
+        <select name="nombre" id="nombre" onchange="setPrecioUnitario()" required>
+            <option value="" selected disabled>Seleccione producto</option>
+            {% for p in productos %}
+                <option value="{{ p.nombre }}">{{ p.nombre }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="cantidad" placeholder="Cantidad" min="1" required>
+        <input type="number" step="any" name="precio_unitario" id="precio_unitario" placeholder="Costo unitario" required>
+        <input type="number" step="any" name="precio_venta" placeholder="Precio venta" required>
+        <button type="submit">Añadir</button>
+    </form>
+
+    {% if ventas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Valor Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in ventas %}
+            <tr>
+                <td>{{ v.nombre }}</td>
+                <td>{{ v.cantidad }}</td>
+                <td>${{ v.precio_unitario }}</td>
+                <td>${{ v.valor_total }}</td>
+                <td class="acciones">
+                    <a href="/ventas/editar?fecha={{ fecha }}&nombre={{ v.nombre }}" class="btn-editar">Editar</a>
+                    <form method="post" action="/ventas/eliminar" onsubmit="return confirm('¿Eliminar esta venta?');">
+                        <input type="hidden" name="fecha" value="{{ fecha }}">
+                        <input type="hidden" name="nombre" value="{{ v.nombre }}">
+                        <button type="submit" class="btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="total">Total del día: ${{ total }}</div>
+    {% else %}
+        <p>No hay ventas registradas para esta fecha.</p>
+    {% endif %}
+{% endif %}
+
+<script>
+    setTimeout(() => {
+        const errorBox = document.querySelector('.error-popup');
+        if (errorBox) errorBox.style.display = 'none';
+    }, 8000);
+</script>
+
+</body>
+</html>

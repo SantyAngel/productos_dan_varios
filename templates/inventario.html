@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario - Santillana Distribuye</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        nav {
+            margin-bottom: 20px;
+        }
+
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: #d1d1d1;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .nav h2 {
+            margin: 0;
+        }
+
+        .nav .botones {
+            display: flex;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .fecha-titulo {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 1.2em;
+            background-color: #f7f7f7;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        tfoot td {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación uniforme -->
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <!-- Controles -->
+    <div class="nav">
+        <h2 style="font-weight: bold; background: linear-gradient(90deg, #64cee1, #06ac8a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: transparent;">Inventario de DAN y Varios</h2>
+        <div class="botones">
+            <!-- Botón Hoy -->
+            <form method="get" action="/inventario">
+                <input type="hidden" name="fecha" value="hoy">
+                <button type="submit">Hoy</button>
+            </form>
+
+            <!-- Botón Todos -->
+            <form method="get" action="/inventario">
+                <input type="hidden" name="modo" value="todos">
+                <button type="submit">Todos</button>
+            </form>
+
+            <!-- Filtro por fecha -->
+            <form method="get" action="/inventario">
+                <input type="date" name="fecha" required>
+                <button type="submit">Filtrar por fecha</button>
+            </form>
+
+            <!-- Filtro por mes -->
+            <form method="get" action="/inventario">
+                <input type="month" name="mes" required>
+                <button type="submit">Filtrar por mes</button>
+            </form>
+        </div>
+    </div>
+
+    {% if modo == "fecha" %}
+        <!-- Vista por fecha -->
+        <div class="fecha-titulo">Fecha: {{ fecha }}</div>
+        {% set ns = namespace(total_costo=0) %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Stock Inicial</th>
+                    <th>Pedidos</th>
+                    <th>Ventas</th>
+                    <th>Stock Actual</th>
+                    <th>Costo Unitario</th>
+                    <th>Costo Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.stock_inicial }}</td>
+                    <td>{{ producto.pedidos }}</td>
+                    <td>{{ producto.ventas }}</td>
+                    <td>{{ producto.stock_actual }}</td>
+                    <td>${{ "{:,.0f}".format(producto.costo_unitario) }}</td>
+                    <td>
+                        ${{ "{:,.0f}".format(producto.costo_total) }}
+                        {% set ns.total_costo = ns.total_costo + producto.costo_total %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="6" style="text-align: right;">Total Costo:</td>
+                    <td>${{ "{:,.0f}".format(ns.total_costo) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    {% elif modo == "todos" %}
+        <!-- Vista de todos -->
+        {% for grupo in todos %}
+            <div class="fecha-titulo">Fecha: {{ grupo.fecha }}</div>
+            {% set ns = namespace(total_costo=0) %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Stock Inicial</th>
+                        <th>Pedidos</th>
+                        <th>Ventas</th>
+                        <th>Stock Actual</th>
+                        <th>Costo Unitario</th>
+                        <th>Costo Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in grupo.productos %}
+                    <tr>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.stock_inicial }}</td>
+                        <td>{{ producto.pedidos }}</td>
+                        <td>{{ producto.ventas }}</td>
+                        <td>{{ producto.stock_actual }}</td>
+                        <td>${{ "{:,.0f}".format(producto.costo_unitario) }}</td>
+                        <td>
+                            ${{ "{:,.0f}".format(producto.costo_total) }}
+                            {% set ns.total_costo = ns.total_costo + producto.costo_total %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" style="text-align: right;">Total Costo:</td>
+                        <td>${{ "{:,.0f}".format(ns.total_costo) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        {% endfor %}
+
+    {% elif modo == "mes" %}
+        <!-- Vista por mes -->
+        <h3 style="text-align:center;">Inventario del mes: {{ mes }}</h3>
+        {% for grupo in todos %}
+            <div class="fecha-titulo">Fecha: {{ grupo.fecha }}</div>
+            {% set ns = namespace(total_costo=0) %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Stock Inicial</th>
+                        <th>Pedidos</th>
+                        <th>Ventas</th>
+                        <th>Stock Actual</th>
+                        <th>Costo Unitario</th>
+                        <th>Costo Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in grupo.productos %}
+                    <tr>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.stock_inicial }}</td>
+                        <td>{{ producto.pedidos }}</td>
+                        <td>{{ producto.ventas }}</td>
+                        <td>{{ producto.stock_actual }}</td>
+                        <td>${{ "{:,.0f}".format(producto.costo_unitario) }}</td>
+                        <td>
+                            ${{ "{:,.0f}".format(producto.costo_total) }}
+                            {% set ns.total_costo = ns.total_costo + producto.costo_total %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" style="text-align: right;">Total Costo:</td>
+                        <td>${{ "{:,.0f}".format(ns.total_costo) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        {% endfor %}
+    {% endif %}
+
+</body>
+</html>

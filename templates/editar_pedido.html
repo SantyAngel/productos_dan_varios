@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Pedido</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f9f9f9; }
+        nav a { margin-right: 10px; text-decoration: none; font-weight: bold; color: #333; }
+        h2 { margin-bottom: 15px; text-align: center; }
+        .container { max-width: 450px; margin: auto; }
+        .alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px;
+            font-size: 1em;
+        }
+        .btn-guardar {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .btn-guardar:hover {
+            background-color: #0056b3;
+        }
+        .btn-cancelar {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-cancelar:hover {
+            background-color: #5a6268;
+        }
+        .btn-eliminar {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            width: 100%;
+            margin-top: 10px;
+            padding: 8px;
+        }
+        .btn-eliminar:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <div class="container">
+        <h2>Editar pedido</h2>
+
+        {% if mensaje %}
+        <div class="alert">{{ mensaje }}</div>
+        {% endif %}
+
+        <!-- Formulario para editar -->
+        <form method="post" action="/pedidos/editar">
+            <input type="hidden" name="fecha" value="{{ fecha }}">
+            <input type="hidden" name="nombre" value="{{ pedido.nombre }}">
+
+            <label>Producto:</label>
+            <input type="text" value="{{ pedido.nombre }}" disabled>
+
+            <label>Cantidad:</label>
+            <input type="number" name="cantidad" value="{{ pedido.cantidad }}" min="1" required>
+
+            <label>Precio unitario:</label>
+            <input type="number" step="any" name="precio" value="{{ pedido.precio_unitario }}" required>
+
+            <button type="submit" class="btn-guardar">Guardar cambios</button>
+            <a href="/pedidos?fecha={{ fecha }}" class="btn-cancelar">Cancelar</a>
+        </form>
+
+        <!-- Botón para eliminar -->
+        <form method="post" action="/pedidos/eliminar">
+            <input type="hidden" name="fecha" value="{{ fecha }}">
+            <input type="hidden" name="nombre" value="{{ pedido.nombre }}">
+            <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este pedido?')">
+                Eliminar pedido
+            </button>
+        </form>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            const alertBox = document.querySelector('.alert');
+            if (alertBox) alertBox.style.display = 'none';
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Añadir Producto - Santillana Distribuye</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        nav { margin-bottom: 20px; }
+        nav a { margin-right: 10px; text-decoration: none; color: #333; font-weight: bold; }
+
+        .formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        input, button {
+            padding: 8px;
+            font-size: 1em;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .mensaje {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <h1 style="text-align:center;">Añadir Nuevo Producto</h1>
+
+    <form class="formulario" method="post" action="/anadir-producto">
+        <label for="nombre">Nombre del Producto:</label>
+        <input type="text" id="nombre" name="nombre" required>
+
+        <label for="costo_unitario">Costo Unitario:</label>
+        <input type="number" id="costo_unitario" name="costo_unitario" step="any" required>
+
+        <label for="precio_venta">Precio de Venta (opcional):</label>
+        <input type="number" id="precio_venta" name="precio_venta" step="any">
+
+        <label for="fecha_creacion">Fecha de Creación (opcional):</label>
+        <input type="date" id="fecha_creacion" name="fecha_creacion">
+
+        <button type="submit">Guardar Producto</button>
+    </form>
+
+    <h2 style="text-align:center; margin-top:30px;">Eliminar Producto</h2>
+
+    <form class="formulario" method="post" action="/eliminar-producto">
+        <label for="nombre_eliminar">Nombre del Producto:</label>
+        <input type="text" id="nombre_eliminar" name="nombre" required>
+
+        <label for="fecha_inicio">Eliminar desde (aaaa-mm-dd):</label>
+        <input type="date" id="fecha_inicio" name="fecha_inicio" required>
+
+        <button type="submit" style="background-color:red;">Eliminar Producto</button>
+    </form>
+
+    {% if mensaje %}
+        <div class="mensaje">{{ mensaje }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="mensaje error">{{ error }}</div>
+    {% endif %}
+</body>
+</html>

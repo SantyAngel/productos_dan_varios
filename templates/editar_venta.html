@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Venta</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        nav a { margin-right: 10px; text-decoration: none; font-weight: bold; color: #333; }
+        h2 { margin-bottom: 15px; text-align: center; }
+        .container {
+            max-width: 450px;
+            margin: auto;
+        }
+        .alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f7f7f7;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px;
+            font-size: 1em;
+        }
+        .btn-guardar {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .btn-cancelar {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        .btn-eliminar {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/inventario">Inventario</a>
+        <a href="/ventas">Ventas</a>
+        <a href="/pedidos">Pedidos</a>
+        <a href="/anadir-producto">Añadir Producto</a>
+        <a href="/capital">Capital</a>
+    </nav>
+
+    <div class="container">
+        <h2>Editar venta</h2>
+
+        {% if mensaje %}
+        <div class="alert">
+            {{ mensaje }}
+        </div>
+        {% endif %}
+
+        <!-- ✅ Formulario con campo adicional: precio_venta -->
+        <form method="post" action="/ventas/editar">
+            <input type="hidden" name="fecha" value="{{ fecha }}">
+            <input type="hidden" name="nombre" value="{{ venta.nombre }}">
+
+            <label>Producto:</label>
+            <input type="text" value="{{ venta.nombre }}" disabled>
+
+            <label>Cantidad:</label>
+            <input type="number" name="cantidad" value="{{ venta.cantidad }}" min="1" required>
+
+            <label>Precio unitario:</label>
+            <input type="number" step="any" name="precio" value="{{ venta.precio_unitario }}" required>
+
+            <label>Precio de venta:</label> <!-- ✅ NUEVO CAMPO -->
+            <input type="number" step="any" name="precio_venta" value="{{ venta.precio_venta }}" required>
+
+            <button type="submit" class="btn-guardar">Guardar cambios</button>
+            <a href="/ventas?fecha={{ fecha }}" class="btn-cancelar">Cancelar</a>
+        </form>
+
+        <form method="post" action="/ventas/eliminar">
+            <input type="hidden" name="fecha" value="{{ fecha }}">
+            <input type="hidden" name="nombre" value="{{ venta.nombre }}">
+            <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar esta venta?')">
+                Eliminar venta
+            </button>
+        </form>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            const alertBox = document.querySelector('.alert');
+            if (alertBox) alertBox.style.display = 'none';
+        }, 8000);
+    </script>
+</body>
+</html>
